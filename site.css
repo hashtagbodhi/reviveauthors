@@ -83,7 +83,7 @@ dialog.md{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:no
 @media (hover:none){.md.real.play .vs:hover .pb{opacity:0}.sv:hover .ph img,.wk a:hover .im img{transform:none}.tb button:hover:not([aria-pressed=true]){background:none}.tb button:hover>span{transform:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv,.mk2 p.rv{transform:none}.gr .nw.rv{clip-path:none}.tkw{overflow-x:auto}}
 @media print{.hd{position:static}.rv{transform:none}}
-/* home, desktop: the open shelf fills what is left of the first screen */
-@media (min-width:821px){.hh .shf{--sh:clamp(360px,calc(100svh - 74px - 96px - 3*var(--hz)),760px)}.shf a{animation:bk 1s cubic-bezier(.2,.7,.1,1) calc(.12s + var(--n)*.07s) backwards}.sb:focus-visible{outline:3px solid var(--ember);outline-offset:-3px}.hs{animation:up .9s cubic-bezier(.2,.7,.1,1) .15s backwards}}
-@keyframes bk{from{transform:translateY(102%)}}
-@media (max-height:780px){.spn small{display:none}}
+/* home, desktop: the bookshelf beside the headline */
+@media (min-width:821px){.hh{min-height:min(calc(100svh - 64px),54vw)}.sb{animation:bk .8s cubic-bezier(.2,.7,.1,1) calc(.15s + var(--n)*.08s) backwards}.sb:focus-visible{outline:3px solid var(--ember);outline-offset:3px}.hs{animation:up .9s cubic-bezier(.2,.7,.1,1) .15s backwards}}
+@keyframes bk{from{translate:0 -36px;opacity:0}}
+@media (min-width:821px) and (max-width:1100px){.gr .ic{display:none}.gr .nw{min-width:0;padding-right:8px}}
