@@ -2,6 +2,10 @@
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
 const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:820px)'),mouse=matchMedia('(hover:hover) and (pointer:fine)');
+/* on the live site each page has its own address (work/, about/); elsewhere the pages sit behind #names */
+const real='real' in document.documentElement.dataset,site=new URL(document.querySelector('base')?.getAttribute('href')||'./',location.href);
+if(real){const b=document.querySelector('base')||document.head.appendChild(document.createElement('base'));b.href=site.href}
+const nameOf=a=>{const h=a.getAttribute('href')||'';if(h[0]==='#')return h.slice(1);if(!real||/^(\w+:|\/\/)/.test(h))return null;return h.replace(/^\.\//,'').replace(/\/$/,'')||'home'};
 const root=document.documentElement,hd=$('.hd'),pages=$$('.page');
 let lang=WORDS[mem.get('ra-lang')]?mem.get('ra-lang'):'en';
 const w=k=>WORDS[lang][k];
@@ -21,13 +25,14 @@ $$('[data-lang]').forEach(s=>s.addEventListener('change',()=>{lang=s.value;mem.s
 /* pages: plain #names, scroll position kept for Back */
 const spots={};let here='';
 function route(){
-  let h=location.hash.slice(1);if(h==='top'||h==='main')return;
+  let h=location.hash.slice(1);if(h==='top'||h==='main'){if(!real)return;h=''}
+  if(real&&!h)h=location.pathname.slice(site.pathname.length).replace(/index\.html$/,'').replace(/\/$/,'')||'home';
   const p=pages.find(x=>x.dataset.page===h)||pages[0],name=p.dataset.page;
   if(name===here)return;
   const first=!here;if(here)spots[here]=lastY;here=name;
   pages.forEach(x=>{x.hidden=x!==p});menu(false);
-  document.title=name==='home'?'Revive Authors':p.dataset.title+' | Revive Authors';
-  $$('.hd a[href^="#"],.mm2 a[href^="#"]').forEach(a=>{a.getAttribute('href')==='#'+name&&!a.classList.contains('lg')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  document.title=p.dataset.doc;if(real&&location.hash)history.replaceState(null,'',name==='home'?site.pathname:site.pathname+name+'/');
+  $$('.hd a,.mm2 a').forEach(a=>{nameOf(a)===name&&!a.classList.contains('lg')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   scrollTo({top:back?spots[name]||0:0,behavior:'instant'});back=false;
   if(!first)$('#main').focus({preventScroll:true});
   arm(p);hd.classList.remove('up');onScroll();
@@ -36,8 +41,12 @@ let back=true,lastY=0;
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
   if(a.hasAttribute('data-top')){e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'});return}
   if(a.hasAttribute('data-skip')){e.preventDefault();$('#main').focus();$('#main').scrollIntoView();return}
-  const h=a.getAttribute('href');if(h&&h[0]==='#'){back=false;if(h.slice(1)===here||(h==='#home'&&here==='home')){e.preventDefault();menu(false);scrollTo({top:0,behavior:calm?'auto':'smooth'})}}});
-addEventListener('hashchange',()=>{route();back=true});
+  const n=nameOf(a);if(!n||!pages.some(p=>p.dataset.page===n)||a.target||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(n===here){e.preventDefault();menu(false);scrollTo({top:0,behavior:calm?'auto':'smooth'});return}
+  back=false;if(real){e.preventDefault();history.pushState(null,'',n==='home'?site.pathname:site.pathname+n+'/');route();back=true;moved()}});
+function moved(){pill.classList.remove('on')}
+if(real)addEventListener('popstate',()=>{back=true;route()});
+addEventListener('hashchange',()=>{route();back=true;moved()});
 
 /* phone menu */
 const mm=$('#mm'),mbt=$('#mbt');let open=false,mT=0;
@@ -75,12 +84,18 @@ function arm(p){
 const pill=document.createElement('div');pill.className='cpill';pill.setAttribute('aria-hidden','true');document.body.append(pill);
 if(mouse.matches){let x=0,y=0,px=0,py=0,run=false;const step=()=>{px+=(x-px)*.2;py+=(y-py)*.2;pill.style.transform=`translate(${px}px,${py}px)`;if(pill.classList.contains('on')||Math.abs(x-px)>.5)requestAnimationFrame(step);else run=false};
   $$('.wk .im').forEach(c=>{c.addEventListener('pointerenter',e=>{x=e.clientX+14;y=e.clientY+14;px=x;py=y;pill.classList.add('on');if(!run){run=true;step()}});c.addEventListener('pointermove',e=>{x=Math.min(e.clientX+14,innerWidth-pill.offsetWidth-8);y=e.clientY+14});c.addEventListener('pointerleave',()=>pill.classList.remove('on'))});
-  addEventListener('scroll',()=>pill.classList.remove('on'),{passive:true});addEventListener('hashchange',()=>pill.classList.remove('on'))}
+  addEventListener('scroll',moved,{passive:true})}
 const car=$('.hm .wk'),cb1=$('.cn b'),cbs=$$('.cn button');
 function carry(){const m=car.scrollWidth-car.clientWidth;if(m<=0)return;const f=car.scrollLeft/m;cb1.style.transform=`translateX(${f*316}%)`;cbs[0].disabled=f<.01;cbs[1].disabled=f>.99}
 car.addEventListener('scroll',carry,{passive:true});addEventListener('resize',carry);
 cbs.forEach(b=>b.addEventListener('click',()=>{const c=[...car.children],s=car.scrollLeft+16;let i=c.findIndex(e=>e.offsetLeft-car.offsetLeft>=s-20);if(i<0)i=c.length-1;const n=c[Math.max(0,Math.min(c.length-1,i+ +b.dataset.c))];car.scrollTo({left:n.offsetLeft-car.offsetLeft-16,behavior:calm?'auto':'smooth'})}));
-$('#ps').addEventListener('click',e=>{const on=$('.tkr').classList.toggle('stop');e.currentTarget.setAttribute('aria-pressed',on)});
+
+/* home shelf: the book you point at (or tab to) opens and stays open; on a touch screen the first tap opens it */
+const books=$$('.sb');let tapped=null;
+const openBook=b=>books.forEach(x=>x.classList.toggle('on',x===b));
+books.forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')openBook(b)});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))openBook(b)});
+  b.addEventListener('pointerdown',e=>{tapped=e.pointerType!=='mouse'&&!b.classList.contains('on')?b:null});
+  b.addEventListener('click',e=>{if(tapped===b){e.preventDefault();e.stopPropagation();openBook(b);tapped=null}})});
 
 /* voices */
 let sel=0,swT=0;const tq=$('#tq');
@@ -144,6 +159,6 @@ const warmed=new Set();
 function warm(p,clip){if(!p||warmed.has(p)&&!clip)return;warmed.add(p);$$('img[loading=lazy]',p).forEach(i=>{i.loading='eager'});const v=$$('video.lp',p);v.forEach(still);if(clip&&v[0]&&!calm)load(v[0])}
 const frugal=navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||''));
 const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:2500}):f=>setTimeout(f,400);
-['pointerover','touchstart','focusin'].forEach(n=>document.addEventListener(n,e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)warm(pages.find(p=>p.dataset.page===a.getAttribute('href').slice(1)),true)},{passive:true}));
+['pointerover','touchstart','focusin'].forEach(n=>document.addEventListener(n,e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)warm(pages.find(p=>p.dataset.page===nameOf(a)),true)},{passive:true}));
 if(!frugal)addEventListener('load',()=>idle(()=>{warm($('.page:not([hidden])'));let i=0;const next=()=>{if(i<pages.length){warm(pages[i++]);setTimeout(()=>idle(next),500)}};setTimeout(next,1200)}));
 }
