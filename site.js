@@ -76,7 +76,7 @@ function load(v){if(v.src||v.dataset.busy)return;still(v);if(calm)return;
 function arm(p){
   $$('video.lp',p).forEach(v=>loops.observe(v));
   if(calm||p.dataset.armed)return;p.dataset.armed=1;
-  $$('main .h2,.wk a,.tm figure,.mk2 p,.sv .tw>*,.gr .nw,.g',p).forEach(e=>{if(phone.matches&&e.closest('.hm .wk'))return;if(e.getBoundingClientRect().top<innerHeight||e.closest('.stk')&&e.classList.contains('stk'))return;
+  $$('main .h2,.wk a,.tm figure,.mk2 p,.sv .tw>*,.gr .nw,.vz,.g',p).forEach(e=>{if(phone.matches&&e.closest('.hm .wk'))return;if(e.getBoundingClientRect().top<innerHeight||e.closest('.stk')&&e.classList.contains('stk'))return;
     e.classList.add('rv');const i=[...e.parentElement.children].indexOf(e);e.style.setProperty('--d',(i%3)*.07+'s');seen.observe(e)});
 }
 
